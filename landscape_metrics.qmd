@@ -174,6 +174,8 @@ The `landscapemetrics` package offers functions to compute the mean, standard de
 
 ## Landscape metrics
 
+Metrics computed on the whole landscape are often the ones that are the most interesting since they include a lot of indices related to the global spatial structure. They allow for example to compute interesting characteristics such as the diversity, the fragmentation or the compactness of the landscape. These metrics are especially useful to compare two or more landscapes. In order to show such comparisons, we import a land cover data set provided by the `landscapemetrics` package and split it into two parts.
+
 ```{r}
 land_augusta <- rast(augusta_nlcd)
 extent1 <- ext(c(xmin = xmin(land_augusta), xmax = xmax(land_augusta), ymin = ymin(land_augusta), ymax = 1253415))
@@ -190,58 +192,89 @@ plot(land1, legend = FALSE)
 plot(land2, legend = FALSE)
 ```
 
-Shannon diversity index: lsm_l_shdi(), value of 0 when there's only a single patch in the landscape. If 2 landscapes have the same number of classes and one of them has a higher index, then we know this landscape has classes that are more evenly distributed.
+To get an idea of the diversity of our two landscapes, we can compute the Shannon diversity index with the `lsm_l_shdi()` function. This is exactly the same index that we use to quantify species diversity. The index will be 0 when there's only a single patch in the landscape, and it will increase when the number of classes increases while the proportions are evenly distributed.
 
 ```{r}
 lsm_l_shdi(land1)
 lsm_l_shdi(land2)
 ```
 
-Contagion: lsm_l_contag (probability of two random cells belonging to the same class. Contagion is affected by both the dispersion and interspersion of classes. Shows how clumpy the landscape is, or how connected similar land cover types are across the area of interest). Close to 0 = different types are highly mixed and dispersed (fragmentation), close to 100 = opposite
+We see that the index is higher for the first landscape. Since the two landscapes have the same number of classes, then we can say that the first landscape has classes that are more evenly distributed.
+
+The contagion index (probability of two random cells belonging to the same class) shows how clumpy the landscape is, or how connected similar land cover types are across the area of interest. Contagion is affected by both the dispersion and interspersion of classes. A value close to 0 means that different types are highly mixed and dispersed, a value close to 100 means the opposite. The index is computed with the `lsm_l_contag()` function.
 
 ```{r}
 lsm_l_contag(land1)
 lsm_l_contag(land2)
 ```
 
+Based on these results, we can say that the second landscape is clumpier than the first one.
+
+The `landscapemetrics` package offers many more metrics for the landscape level. Similar to the class metrics, some of them are directly related to the landscape structure, while others are a statistical summary of the patch or class metrics distributions. Some metrics, such as the landscape complexity indices based on information theory, are not even included in FRAGSTATS.
+
 
 ## Computing several indices
 
+Since the output of the `landscapemetrics` functions always has the same structure, it is easy to combine results. However, it is also possible to compute several metrics in one single step thanks to the `calculate_lsm()` function. You can either directly specify the indices you want to compute using the `what` argument, or use the `type` and/or `level` arguments to compute all the metrics for a given type and/or level. You can compute metrics belonging to different levels without any problem.
+
 ```{r}
-#| fig-width: 10
-# Several metrics at the same time
 calculate_lsm(landscape, what = c("lsm_c_pland", "lsm_l_ta", "lsm_l_te"), full_name = TRUE)
 calculate_lsm(landscape, type = "aggregation metric", level = c("patch", "landscape"), full_name = TRUE)
+```
 
-metrics <- calculate_lsm(landscape, what = c("patch", "class"))
+If you assign the output of `calculate_lsm()` to a variable, you can then easily get the pairwise correlations for all the computed metrics using the `calculate_correlation()` function. It is also possible to plot the results with the `show_correlation()` function. Remember that landscape metrics are very often highly correlated and you'll thus need to be careful with collinearity if you want to include them in an analysis. In the next example, we compute all the patch and class metrics for a real landscape and then we have a look at the pairwise correlations.
+
+```{r}
+#| fig-width: 10
+metrics <- calculate_lsm(landscape_sempach, what = c("patch", "class"))
 calculate_correlation(metrics, diag = FALSE)
-show_correlation(metrics) # common to remove stuff with correlation 0.7 or higher
+show_correlation(metrics)
 ```
 
 
 ## Extracting and sampling indices
 
+If you have study sites stored as points, you can easily extract the patch metrics values for these points. Note that this only makes sense for patch metrics. Let's create some points, assign them a CRS and plot what we created. Here we use the functions provided by `terra` to create the points, but we could also do this using the `sf` package.
+
 ```{r}
-# Extract (only for patch metrics)
 pts <- matrix(c(10, 22, 22, 5, 26, 20), ncol = 2, byrow = TRUE)
 pts <- vect(pts, crs = "EPSG:2056")
 plot(landscape)
 plot(pts, col = "red", cex = 2, add = TRUE)
-extract_lsm(landscape, y = pts, what = "lsm_p_area")
+```
 
+Now we can use the `extract_lsm()` function to compute the desired patch metrics and assign the values to our points. In this example we compute the patch areas, so the points will store the area of the patch they fall into.
+
+```{r}
+extract_lsm(landscape, y = pts, what = "lsm_p_area")
+```
+
+The last column shows the ID of the points. The order of the output is the same as the order of the provided points.
+
+Sometimes we don't need to compute metrics for the whole raster but only for a smaller area around our sites defined with a buffer or polygons. To do that we can use the `sample_lsm()` function. When using this function, the metrics will be computed only within the specified buffers or polygons. Patches or classes located outside of these will have no effect. The computations will also be done independently in each buffer/polygon (i.e. the content of one buffer will not affect the metrics computed in another one). In the next example we compute three landscape metrics inside 10 meters circular buffers around our points. By default, the function will use square buffers. You can also specify your own polygons instead of using the `size` and `shape` arguments. The desired metrics are defined similarly to the `calculate_lsm()` function.
+
+```{r}
 # Sample landscape metrics (y can be polygons, too)
 sample_lsm(landscape, y = pts, size = 10, shape = "circle", what = c("lsm_l_msidi", "lsm_l_pr", "lsm_l_shei"))
+```
 
-# hide code
+The output is similar to the other `landscapemetrics` functions with the addition of a new column showing the actual clipped area relative to the theoretical maximum area. It is not always 100% due to two reasons: the clipping leads to inaccuracies when the buffers/polygons don't directly intersect a raster cell center, and the buffers/polygons can exceed the landscape boundary.
+
+Here's a map of our landscape with the three buffers:
+
+```{r}
+#| echo: false
 plot(landscape, ext = ext(landscape) + 6, box = FALSE, axes = FALSE, legend = FALSE)
 plot(buffer(pts, width = 10), cex = 3, border = "red", add = TRUE)
 plot(pts, col = "red", cex = 2, add = TRUE)
+```
 
-# Sample in several buffers
-# creating buffers of 5 and 10 meters 
-sizes = c(5, 10)
+Scale is a key topic in ecology and it is thus sometimes needed to compute landscape metrics in several buffers around our sites. Here's a method to efficiently sample the metrics using two (or more) square buffer distances thanks to the `map_dfr()` function provided by the `purrr` package.
 
-# calculating landscape metric for square buffers
+```{r}
+# Define the buffer radii
+sizes <- c(5, 10)
+# Calculate the metrics within the buffers
 library(purrr)
 sizes |> 
   set_names() |> 
@@ -255,7 +288,8 @@ sizes |>
 # Moving window (only for landscape metrics)
 win <- matrix(1, nrow = 3, ncol = 3)
 win
-
+```
+```{r}
 res <- window_lsm(landscape, window = win, what = c("lsm_l_msidi", "lsm_l_pr", "lsm_l_shei"))
 res
 res <- rast(res[[1]])
@@ -320,8 +354,3 @@ compare_1_2036 = lsp_extract(c(landcover_old, landcover), window = 100, id = 203
 plot(compare_1_2036[[1]], main = "2001")
 plot(compare_1_2036[[2]], main = "2015")
 ```
-
-One of the reason to start landscapemetrics was also to have a collection of metrics that are not included in FRAGSTATS. This vignette will highlight them and provide references for further reading on them. Information-theoretical framework can be applied to derive four metrics of landscape complexity: Marginal entropy [H(x)], Conditional entropy [H(y|x)], Joint entropy [H(x, y)], and Mutual information [I(y,x)]. https://r-spatialecology.github.io/landscapemetrics/articles/new_metrics.html
-
-sample_lsm: percentage_inside: the size of the actual sampled landscape in %. It is not always 100% due to two reasons: (i) clipping raster cells using a buffer not directly intersecting a raster cell center lead to inaccuracies and (ii) sample plots can exceed the landscape boundary.
-
