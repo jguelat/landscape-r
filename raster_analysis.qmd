@@ -90,7 +90,7 @@ landscape_sempach_agg <- aggregate(landscape_sempach_layers, 10, fun = function(
 plot(landscape_sempach_agg)
 ```
 
-More often, we are interested in the values of the neighboring pixels, but we don't want to reduce the resolution of our raster. This is called a focal analysis. The neighborhood is called kernel or moving window and is usually a square (like a 3x3 square, the focal pixel and its 8 neighbors) or a circle. Once the neighborhood is defined, we perform an aggregation of the pixel values (e.g. by summing or averaging) within the neighborhood and store the output as the new value for the focal cell, and then we move the window to the next pixel. The following figure shows a example using a 3x3 moving window and the minimum as the aggregating function.
+More often, we are interested in the values of the neighboring pixels, but we don't want to reduce the resolution of our raster. This is called a focal analysis, and the `terra` function to perform such analyses is logically called `focal()`. The neighborhood is called kernel or moving window and is usually a square (like a 3x3 square, the focal pixel and its 8 neighbors) or a circle. Once the neighborhood is defined, we perform an aggregation of the pixel values (e.g. by summing or averaging) within the neighborhood and store the output as the new value for the focal cell, and then we move the window to the next pixel. The following figure shows a example using a 3x3 moving window and the minimum as the aggregating function.
 
 ![](figures/04_focal_example.png)
 
