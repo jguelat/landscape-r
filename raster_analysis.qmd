@@ -45,7 +45,7 @@ res(landscape_sempach)
 
 ## Summarizing rasters
 
-For discrete rasters, you can easily get the frequency distribution of all the available categories.
+For discrete rasters, you can easily get the frequency distribution of all the available categories using the `freq()` function. The `barplot()` function also works with `SpatRaster` objects.
 
 ```{r}
 freq(landscape_sempach)
@@ -54,6 +54,8 @@ barplot(landscape_sempach)
 
 
 ## Raster binarization
+
+With a discrete raster, we can easily create a new raster data set containing separate binary layers based on the categories. This process is often called one-hot encoding or dummy encoding (and is totally similar to what R is doing when you fit a linear model with a discrete variable). This can be a necessary step for more complex outputs (e.g., the `aggregate()` function shown below).
 
 ```{r}
 landscape_sempach_layers <- segregate(landscape_sempach)
@@ -64,21 +66,31 @@ plot(landscape_sempach_layers)
 
 ## Computing landcover proportions
 
+One of the easiest solutions to describe habitat consists of computing the number of cells of all the land cover types inside some buffer. First we create a point and compute a 5000 meters buffer around it. Here we use `terra` functions to create and compute vector objects. We could also have used functions of the `sf` package.
+
 ```{r}
 pts <- vect("POINT(2657271 1219752)", crs = "EPSG:2056")
 pts_buf <- buffer(pts, width = 5000)
 plot(landscape_sempach)
 plot(pts_buf, lwd = 3, border = "red", add = TRUE)
+```
+
+Now we extract the land cover values inside the buffer. This is easily done with the `extract()` function. Since we know the total number of pixels inside the buffer, we can also easily compute proportions. Note that the code to compute proportions needs to be adapted if you have multiple buffers.
+
+```{r}
 landcover_tbl <- extract(landscape_sempach, pts_buf, fun = table)
+landcover_tbl$prop <- landcover_tbl$count/sum(landcover_tbl$count)
 landcover_tbl
 ```
+
+We can also aggregate the land cover values in larger pixels, and compute the proportion of each land cover type for all the pixels. The `aggregate()` function is the function we want to use, it also allows us to specify a custom function to compute the proportions.
 
 ```{r}
 landscape_sempach_agg <- aggregate(landscape_sempach_layers, 10, fun = function(i) {sum(i) / 100})
 plot(landscape_sempach_agg)
 ```
 
-Until now we saw examples of global, zonal and local analyses with raster data. Now we're going to dive in the beautiful world of focal analyses. Note that people doing data science and mathematics will usually use the word convolution instead. Focal means that we're not only considering the pixel value, but also the values of the neighboring pixels. The neighborhood is called kernel or moving window and is usually a square (like a 3x3 square, the focal pixel and its 8 neighbors) or a circle. Once the neighborhood is defined, we perform an aggregation of the pixel values (e.g. by summing or averaging) within the neighborhood and store the output as the new value for the focal cell, and then we move the window to the next pixel. The following figure shows a example using a 3x3 moving window and the minimum as the aggregating function.
+More often, we are interested in the values of the neighboring pixels, but we don't want to reduce the resolution of our raster. This is called a focal analysis. The neighborhood is called kernel or moving window and is usually a square (like a 3x3 square, the focal pixel and its 8 neighbors) or a circle. Once the neighborhood is defined, we perform an aggregation of the pixel values (e.g. by summing or averaging) within the neighborhood and store the output as the new value for the focal cell, and then we move the window to the next pixel. The following figure shows a example using a 3x3 moving window and the minimum as the aggregating function.
 
 ![](figures/04_focal_example.png)
 
