@@ -284,13 +284,21 @@ sizes |>
 
 ## Focal analysis
 
+We saw in a previous section how to use focal analyses to describe a landscape using simple metrics like the proportion of a land cover type. It is of course possible to use more complex ones. Actually `landscapemetrics` provides the function `window_lsm()` to compute all the landscape-level metrics inside a moving window. Similar to the previous buffer example, the moving window defines the landscape in which the metrics will be computed.
+
+First we need to define our moving window using a matrix containing the values 1 or NA. All the cells with a 1 will be included in the computation, those with NA will be ignored. It this thus possible to approximate a circular window.
+
 ```{r}
-# Moving window (only for landscape metrics)
 win <- matrix(1, nrow = 3, ncol = 3)
 win
+win_circ <- matrix(c(NA, 1, NA, 1, 1, 1, NA, 1, NA), nrow = 3, ncol = 3)
+win_circ
 ```
+
+The desired metrics are defined similarly to the `calculate_lsm()` function.
+
 ```{r}
-res <- window_lsm(landscape, window = win, what = c("lsm_l_msidi", "lsm_l_pr", "lsm_l_shei"))
+res <- window_lsm(landscape, window = win, what = c("lsm_l_msidi", "lsm_l_pr"))
 res
 res <- rast(res[[1]])
 plot(res)
@@ -327,6 +335,7 @@ landcover_comp$signature
 
 landcover_coma <- lsp_signature(landcover, type = "coma", window = 200)
 landcover_coma
+landcover_coma$signature[[1]]
 
 # Plot, hide code
 stars200 <- lsp_add_sf(landcover, window = 200)
