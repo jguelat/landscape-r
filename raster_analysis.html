@@ -299,7 +299,7 @@ window.Quarto = {
 </section>
 <section id="summarizing-rasters" class="level2" data-number="2.2">
 <h2 data-number="2.2" class="anchored" data-anchor-id="summarizing-rasters"><span class="header-section-number">2.2</span> Summarizing rasters</h2>
-<p>For discrete rasters, you can easily get the frequency distribution of all the available categories.</p>
+<p>For discrete rasters, you can easily get the frequency distribution of all the available categories using the <code>freq()</code> function. The <code>barplot()</code> function also works with <code>SpatRaster</code> objects.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">freq</span>(landscape_sempach)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -321,6 +321,7 @@ window.Quarto = {
 </section>
 <section id="raster-binarization" class="level2" data-number="2.3">
 <h2 data-number="2.3" class="anchored" data-anchor-id="raster-binarization"><span class="header-section-number">2.3</span> Raster binarization</h2>
+<p>With a discrete raster, we can easily create a new raster data set containing separate binary layers based on the categories. This process is often called one-hot encoding or dummy encoding (and is totally similar to what R is doing when you fit a linear model with a discrete variable). This can be a necessary step for more complex outputs (e.g., the <code>aggregate()</code> function shown below).</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>landscape_sempach_layers <span class="ot">&lt;-</span> <span class="fu">segregate</span>(landscape_sempach)</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(landscape_sempach_layers) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"settlement"</span>, <span class="st">"agriculture"</span>, <span class="st">"forest"</span>, <span class="st">"unproductive"</span>)</span>
@@ -336,6 +337,7 @@ window.Quarto = {
 </section>
 <section id="computing-landcover-proportions" class="level2" data-number="2.4">
 <h2 data-number="2.4" class="anchored" data-anchor-id="computing-landcover-proportions"><span class="header-section-number">2.4</span> Computing landcover proportions</h2>
+<p>One of the easiest solutions to describe habitat consists of computing the number of cells of all the land cover types inside some buffer. First we create a point and compute a 5000 meters buffer around it. Here we use <code>terra</code> functions to create and compute vector objects. We could also have used functions of the <code>sf</code> package.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>pts <span class="ot">&lt;-</span> <span class="fu">vect</span>(<span class="st">"POINT(2657271 1219752)"</span>, <span class="at">crs =</span> <span class="st">"EPSG:2056"</span>)</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>pts_buf <span class="ot">&lt;-</span> <span class="fu">buffer</span>(pts, <span class="at">width =</span> <span class="dv">5000</span>)</span>
@@ -348,28 +350,33 @@ window.Quarto = {
 </figure>
 </div>
 </div>
+</div>
+<p>Now we extract the land cover values inside the buffer. This is easily done with the <code>extract()</code> function. Since we know the total number of pixels inside the buffer, we can also easily compute proportions. Note that the code to compute proportions needs to be adapted if you have multiple buffers.</p>
+<div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>landcover_tbl <span class="ot">&lt;-</span> <span class="fu">extract</span>(landscape_sempach, pts_buf, <span class="at">fun =</span> table)</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>landcover_tbl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>landcover_tbl<span class="sc">$</span>prop <span class="ot">&lt;-</span> landcover_tbl<span class="sc">$</span>count<span class="sc">/</span><span class="fu">sum</span>(landcover_tbl<span class="sc">$</span>count)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>landcover_tbl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>  ID        cover count
-1  1   settlement  1002
-2  1  agriculture  4524
-3  1       forest  1218
-4  1 unproductive  1073</code></pre>
+<pre><code>  ID        cover count      prop
+1  1   settlement  1002 0.1281822
+2  1  agriculture  4524 0.5787386
+3  1       forest  1218 0.1558143
+4  1 unproductive  1073 0.1372649</code></pre>
 </div>
 </div>
+<p>We can also aggregate the land cover values in larger pixels, and compute the proportion of each land cover type for all the pixels. The <code>aggregate()</code> function is the function we want to use, it also allows us to specify a custom function to compute the proportions.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>landscape_sempach_agg <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(landscape_sempach_layers, <span class="dv">10</span>, <span class="at">fun =</span> <span class="cf">function</span>(i) {<span class="fu">sum</span>(i) <span class="sc">/</span> <span class="dv">100</span>})</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(landscape_sempach_agg)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="raster_analysis_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="raster_analysis_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
 </div>
-<p>Until now we saw examples of global, zonal and local analyses with raster data. Now we’re going to dive in the beautiful world of focal analyses. Note that people doing data science and mathematics will usually use the word convolution instead. Focal means that we’re not only considering the pixel value, but also the values of the neighboring pixels. The neighborhood is called kernel or moving window and is usually a square (like a 3x3 square, the focal pixel and its 8 neighbors) or a circle. Once the neighborhood is defined, we perform an aggregation of the pixel values (e.g.&nbsp;by summing or averaging) within the neighborhood and store the output as the new value for the focal cell, and then we move the window to the next pixel. The following figure shows a example using a 3x3 moving window and the minimum as the aggregating function.</p>
+<p>More often, we are interested in the values of the neighboring pixels, but we don’t want to reduce the resolution of our raster. This is called a focal analysis. The neighborhood is called kernel or moving window and is usually a square (like a 3x3 square, the focal pixel and its 8 neighbors) or a circle. Once the neighborhood is defined, we perform an aggregation of the pixel values (e.g.&nbsp;by summing or averaging) within the neighborhood and store the output as the new value for the focal cell, and then we move the window to the next pixel. The following figure shows a example using a 3x3 moving window and the minimum as the aggregating function.</p>
 <p><img src="figures/04_focal_example.png" class="img-fluid"></p>
 <p>Note that the output raster will usually be smaller than the original one (if the moving window is a <span class="math inline">\(m\)</span>x<span class="math inline">\(n\)</span> matrix, the output will have <span class="math inline">\((m-1)\)</span> less rows and <span class="math inline">\((n-1)\)</span> less columns). If you want a raster with the same size as the original, you’ll need to ignore the NA values, hence the window will be smaller in the margins of the raster.`</p>
 <p>Focal analyses are really interesting to characterize the habitat of a site since you also get information about the neighboring areas. Using a discrete raster we can for example compute the number of pixels for each landcover classes in the neighborhood of each pixel. Note that the size of the moving window has to be an odd number.</p>
@@ -379,7 +386,7 @@ window.Quarto = {
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="raster_analysis_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="raster_analysis_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
