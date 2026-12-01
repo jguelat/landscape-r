@@ -21,6 +21,8 @@ levels(landscape_sempach) <- df_levels
 
 # Landscape metrics
 
+## Introduction
+
 ::: {.callout-tip appearance="minimal" collapse="true" title="If you start from here..."}
 Run the following code to load and create everything you'll need to run the examples in this section.
 ```{r}
@@ -31,8 +33,6 @@ df_levels <- data.frame(id = 1:4, cover = c("settlement", "agriculture", "forest
 levels(landscape_sempach) <- df_levels
 ```
 :::
-
-## Introduction
 
 We first need to load the `landscapemetrics` package. This is the package we are going to use to compute landscape indices. Since the standard output of `landscapemetrics` is a tibble, we are also loading the `dplyr` package. This is not strictly needed since tibbles are also data frames, but the display will be a bit nicer.
 
@@ -87,6 +87,18 @@ help(lsm_p_area)
 
 
 ## Patch metrics
+
+::: {.callout-tip appearance="minimal" collapse="true" title="If you start from here..."}
+Run the following code to load and create everything you'll need to run the examples in this section.
+```{r}
+#| eval: false
+library(terra)
+library(landscapemetrics)
+library(dplyr)
+landscape <- rast(landscape)
+crs(landscape) <- "EPSG:2056"
+```
+:::
 
 A patch is an area of continuous land cover, and this continuity is defined by the numbers of connected neighbors. Most (maybe even all, I didn't check) functions of `landscapmetrics` use 8 neighbors (queen's case) but you can choose to use only 4 neighbors (rook's case). This can have a strong influence on the number of delineated patches. The `show_patches()` function allows us to visualize the patches. Let's use it with the 2 different settings.
 
@@ -145,6 +157,18 @@ res[[1]][[1]]
 
 ## Class metrics
 
+::: {.callout-tip appearance="minimal" collapse="true" title="If you start from here..."}
+Run the following code to load and create everything you'll need to run the examples in this section.
+```{r}
+#| eval: false
+library(terra)
+library(landscapemetrics)
+library(dplyr)
+landscape <- rast(landscape)
+crs(landscape) <- "EPSG:2056"
+```
+:::
+
 Class metrics put the focus on the different types of land cover. They're either directly based on the spatial structure of the classes or based on some statistical summary of the patch metrics distributions for each class. We can for example compute the proportions of the landscape that fall into each class using the `lsm_c_pland()` function.
 
 ```{r}
@@ -173,6 +197,16 @@ The `landscapemetrics` package offers functions to compute the mean, standard de
 
 
 ## Landscape metrics
+
+::: {.callout-tip appearance="minimal" collapse="true" title="If you start from here..."}
+Run the following code to load and create everything you'll need to run the examples in this section.
+```{r}
+#| eval: false
+library(terra)
+library(landscapemetrics)
+library(dplyr)
+```
+:::
 
 Metrics computed on the whole landscape are often the ones that are the most interesting since they include a lot of indices related to the global spatial structure. They allow for example to compute interesting characteristics such as the diversity, the fragmentation or the compactness of the landscape. These metrics are especially useful to compare two or more landscapes. In order to show such comparisons, we import a land cover data set provided by the `landscapemetrics` package and split it into two parts.
 
@@ -215,6 +249,21 @@ The `landscapemetrics` package offers many more metrics for the landscape level.
 
 ## Computing several indices
 
+::: {.callout-tip appearance="minimal" collapse="true" title="If you start from here..."}
+Run the following code to load and create everything you'll need to run the examples in this section.
+```{r}
+#| eval: false
+library(terra)
+library(landscapemetrics)
+library(dplyr)
+landscape <- rast(landscape)
+crs(landscape) <- "EPSG:2056"
+landscape_sempach <- rast("data/landcover_4.tif")
+df_levels <- data.frame(id = 1:4, cover = c("settlement", "agriculture", "forest", "unproductive"))
+levels(landscape_sempach) <- df_levels
+```
+:::
+
 Since the output of the `landscapemetrics` functions always has the same structure, it is easy to combine results. However, it is also possible to compute several metrics in one single step thanks to the `calculate_lsm()` function. You can either directly specify the indices you want to compute using the `what` argument, or use the `type` and/or `level` arguments to compute all the metrics for a given type and/or level. You can compute metrics belonging to different levels without any problem.
 
 ```{r}
@@ -233,6 +282,18 @@ show_correlation(metrics)
 
 
 ## Extracting and sampling indices
+
+::: {.callout-tip appearance="minimal" collapse="true" title="If you start from here..."}
+Run the following code to load and create everything you'll need to run the examples in this section.
+```{r}
+#| eval: false
+library(terra)
+library(landscapemetrics)
+library(dplyr)
+landscape <- rast(landscape)
+crs(landscape) <- "EPSG:2056"
+```
+:::
 
 If you have study sites stored as points, you can easily extract the patch metrics values for these points. Note that this only makes sense for patch metrics. Let's create some points, assign them a CRS and plot what we created. Here we use the functions provided by `terra` to create the points, but we could also do this using the `sf` package.
 
@@ -284,6 +345,18 @@ sizes |>
 
 ## Focal analysis
 
+::: {.callout-tip appearance="minimal" collapse="true" title="If you start from here..."}
+Run the following code to load and create everything you'll need to run the examples in this section.
+```{r}
+#| eval: false
+library(terra)
+library(landscapemetrics)
+library(dplyr)
+landscape <- rast(landscape)
+crs(landscape) <- "EPSG:2056"
+```
+:::
+
 We saw in a previous section how to use focal analyses to describe a landscape using simple metrics like the proportion of a land cover type. It is of course possible to use more complex ones. Actually `landscapemetrics` provides the function `window_lsm()` to compute all the landscape-level metrics inside a moving window. Similar to the previous buffer examples, the moving window defines the landscape in which the metrics will be computed. Focal analyses are a particularly interesting way of generating new spatial covariates that can be used in subsequent statistical analyses.
 
 First we need to define our moving window using a matrix containing the values 1 or NA. All the cells with a 1 will be included in the computation, those with NA will be ignored. It this thus possible to approximate a circular window. The window can have any shape as long as the number of rows and columns of the matrix are both odd.
@@ -327,6 +400,7 @@ land_old <- crop(landcover_old, extent)
 As an example, we compute the relative mutual information (`lsm_l_relmutinf()`) inside a 5x5 moving window for the two land cover data sets. This metric quantifies the complexity and the clumpiness of the landscape. To visualize the changes we can use a simple subtraction and see where the clumpiness increased (positive values) or decreased (negative values).
 
 ```{r}
+#| cache: true
 win <- matrix(1, nrow = 5, ncol = 5)
 relmutinf_new <- window_lsm(land_new, window = win, what = "lsm_l_relmutinf")
 relmutinf_old <- window_lsm(land_old, window = win, what = "lsm_l_relmutinf")
@@ -338,8 +412,12 @@ plot(diffs)
 ## Motif
 
 ```{r}
-library(motif)
+#| echo: false
+#| output: false
 library(sf)
+```
+```{r}
+library(motif)
 
 landcover_comp <- lsp_signature(landcover, type = "composition", threshold = 1, normalization = "none")
 landcover_comp
@@ -348,12 +426,14 @@ landcover_comp$signature
 landcover_coma <- lsp_signature(landcover, type = "coma", window = 200)
 landcover_coma
 landcover_coma$signature[[1]]
-
-# Plot, hide code
+```
+```{r}
+#| echo: false
 stars200 <- lsp_add_sf(landcover, window = 200)
 plot(landcover)
 plot(st_geometry(stars200), add = TRUE)
-
+```
+```{r}
 # Search similar
 extent <- ext(c(xmin = 238000, xmax = 268000, ymin = -819814, ymax = -789814))
 landcover_cropped <- crop(landcover, extent)
@@ -365,7 +445,8 @@ plot(search_1["dist"], breaks = c(0, 0.001, 0.01, 0.1, 1.01))
 search_1$id[which(search_1$dist < 0.001)]
 search_1_690 <- lsp_extract(landcover, window = 100, id = 690)
 plot(search_1_690)
-
+```
+```{r}
 # Compare (find areas with the largest changes of land cover spatial patterns)
 compare_1 <- lsp_compare(landcover, landcover_old, type = "cove", dist_fun = "jensen-shannon", window = 100, threshold = 0.9)
 plot(compare_1["dist"],breaks=c(0, 0.001, 0.01, 0.1, 1.01))
