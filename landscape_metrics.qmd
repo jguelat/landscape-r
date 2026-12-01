@@ -251,7 +251,7 @@ extract_lsm(landscape, y = pts, what = "lsm_p_area")
 
 The last column shows the ID of the points. The order of the output is the same as the order of the provided points.
 
-Sometimes we don't need to compute metrics for the whole raster but only for a smaller area around our sites defined with a buffer or polygons. To do that we can use the `sample_lsm()` function. When using this function, the metrics will be computed only within the specified buffers or polygons. Patches or classes located outside of these will have no effect. The computations will also be done independently in each buffer/polygon (i.e. the content of one buffer will not affect the metrics computed in another one). In the next example we compute three landscape metrics inside 10 meters circular buffers around our points. By default, the function will use square buffers. You can also specify your own polygons instead of using the `size` and `shape` arguments. The desired metrics are defined similarly to the `calculate_lsm()` function.
+Sometimes we don't need to compute metrics for the whole raster but only for a smaller area around our sites defined with a buffer or polygons. To do that we can use the `sample_lsm()` function. When using this function, the metrics will be computed only within the specified buffers or polygons. Patches or classes located outside of these will have no effect. The computations will also be done independently in each buffer/polygon (i.e. the content of one buffer will not affect the metrics computed in another one). In the next example we compute three landscape metrics inside 10 meters circular buffers around our points. By default, the function will use square buffers. You can also specify your own polygons instead of using the `size` and `shape` arguments. The desired metrics are defined similarly to the `calculate_lsm()` function. In the next example, we compute the modified Simpson's diversity index, the patch richness and the Shannon's evenness index.
 
 ```{r}
 # Sample landscape metrics (y can be polygons, too)
@@ -284,25 +284,37 @@ sizes |>
 
 ## Focal analysis
 
-We saw in a previous section how to use focal analyses to describe a landscape using simple metrics like the proportion of a land cover type. It is of course possible to use more complex ones. Actually `landscapemetrics` provides the function `window_lsm()` to compute all the landscape-level metrics inside a moving window. Similar to the previous buffer example, the moving window defines the landscape in which the metrics will be computed.
+We saw in a previous section how to use focal analyses to describe a landscape using simple metrics like the proportion of a land cover type. It is of course possible to use more complex ones. Actually `landscapemetrics` provides the function `window_lsm()` to compute all the landscape-level metrics inside a moving window. Similar to the previous buffer examples, the moving window defines the landscape in which the metrics will be computed. Focal analyses are a particularly interesting way of generating new spatial covariates that can be used in subsequent statistical analyses.
 
-First we need to define our moving window using a matrix containing the values 1 or NA. All the cells with a 1 will be included in the computation, those with NA will be ignored. It this thus possible to approximate a circular window.
+First we need to define our moving window using a matrix containing the values 1 or NA. All the cells with a 1 will be included in the computation, those with NA will be ignored. It this thus possible to approximate a circular window. The window can have any shape as long as the number of rows and columns of the matrix are both odd.
 
 ```{r}
 win <- matrix(1, nrow = 3, ncol = 3)
 win
-win_circ <- matrix(c(NA, 1, NA, 1, 1, 1, NA, 1, NA), nrow = 3, ncol = 3)
+win_circ <- matrix(c(NA, NA, 1, NA, NA,
+                     NA, 1, 1, 1, NA,
+                     1, 1, 1, 1, 1,
+                     NA, 1, 1, 1, NA,
+                     NA, NA, 1, NA, NA), nrow = 5, ncol = 5, byrow = TRUE)
 win_circ
 ```
 
-The desired metrics are defined similarly to the `calculate_lsm()` function.
+The desired metrics are defined similarly to the `calculate_lsm()` function. In the next example we compute the modified Simpson's diversity index and the patch richness.
 
 ```{r}
 res <- window_lsm(landscape, window = win, what = c("lsm_l_msidi", "lsm_l_pr"))
 res
+```
+
+The output rasters are stored in a list. We can use the `rast()` function with the first element of the list to convert all the output rasters to a single multi-band raster.
+
+```{r}
 res <- rast(res[[1]])
 plot(res)
 ```
+
+Focal analyses can also be used to visualize and better understand changes to a landscape over time. For the next example we first need to import two land cover data sets of the same area, one for the year 2015 and one for 2001. These rasters are provided by the `motif` package that we will use later in this tutorial. Since focal analyses can be quite slow, we also crop the data sets to a specific region.
+
 ```{r}
 landcover <- rast(system.file("raster/landcover2015.tif", package = "motif"))
 landcover_old <- rast(system.file("raster/landcover2001.tif", package = "motif"))
@@ -311,14 +323,14 @@ extent <- ext(c(xmin = 600000, xmax = 800000, ymin = -1100000, ymax = -800000))
 land_new <- crop(landcover, extent)
 land_old <- crop(landcover_old, extent)
 ```
+
+As an example, we compute the relative mutual information (`lsm_l_relmutinf()`) inside a 5x5 moving window for the two land cover data sets. This metric quantifies the complexity and the clumpiness of the landscape. To visualize the changes we can use a simple subtraction and see where the clumpiness increased (positive values) or decreased (negative values).
+
 ```{r}
-#| eval: false
 win <- matrix(1, nrow = 5, ncol = 5)
-# relative mutual information (relmutinf) metric, which quantifies the clumpiness of the landscape – the larger the value, the more clumped the landscape is
-new <- window_lsm(test, window = win, what = "lsm_l_relmutinf")
-old <- window_lsm(test_old, window = win, what = "lsm_l_relmutinf")
-diffs <- old[[1]][[1]] - new[[1]][[1]]
-# Areas where the clumpiness of the landscape has increased (positive values) and decreased (negative values)
+relmutinf_new <- window_lsm(land_new, window = win, what = "lsm_l_relmutinf")
+relmutinf_old <- window_lsm(land_old, window = win, what = "lsm_l_relmutinf")
+diffs <- relmutinf_old[[1]][[1]] - relmutinf_new[[1]][[1]]
 plot(diffs)
 ```
 
