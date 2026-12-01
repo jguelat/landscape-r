@@ -19,6 +19,8 @@ levels(landscape_sempach) <- df_levels
 
 # Raster analysis
 
+## Basic raster properties
+
 ::: {.callout-tip appearance="minimal" collapse="true" title="If you start from here..."}
 Run the following code to load and create everything you'll need to run the examples in this section.
 ```{r}
@@ -29,8 +31,6 @@ df_levels <- data.frame(id = 1:4, cover = c("settlement", "agriculture", "forest
 levels(landscape_sempach) <- df_levels
 ```
 :::
-
-## Basic raster properties
 
 Using standard functions available in `terra`, we can easily get general information about our raster, such as the number of cells, the dimension, the extent or the spatial resolution.
 
@@ -45,6 +45,17 @@ res(landscape_sempach)
 
 ## Summarizing rasters
 
+::: {.callout-tip appearance="minimal" collapse="true" title="If you start from here..."}
+Run the following code to load and create everything you'll need to run the examples in this section.
+```{r}
+#| eval: false
+library(terra)
+landscape_sempach <- rast("data/landcover_4.tif")
+df_levels <- data.frame(id = 1:4, cover = c("settlement", "agriculture", "forest", "unproductive"))
+levels(landscape_sempach) <- df_levels
+```
+:::
+
 For discrete rasters, you can easily get the frequency distribution of all the available categories using the `freq()` function. The `barplot()` function also works with `SpatRaster` objects.
 
 ```{r}
@@ -54,6 +65,17 @@ barplot(landscape_sempach)
 
 
 ## Raster binarization
+
+::: {.callout-tip appearance="minimal" collapse="true" title="If you start from here..."}
+Run the following code to load and create everything you'll need to run the examples in this section.
+```{r}
+#| eval: false
+library(terra)
+landscape_sempach <- rast("data/landcover_4.tif")
+df_levels <- data.frame(id = 1:4, cover = c("settlement", "agriculture", "forest", "unproductive"))
+levels(landscape_sempach) <- df_levels
+```
+:::
 
 With a discrete raster, we can easily create a new raster data set containing separate binary layers based on the categories. This process is often called one-hot encoding or dummy encoding (and is totally similar to what R is doing when you fit a linear model with a discrete variable). This can be a necessary step for more complex outputs (e.g., the `aggregate()` function shown below).
 
@@ -65,6 +87,18 @@ plot(landscape_sempach_layers)
 
 
 ## Computing landcover proportions
+
+::: {.callout-tip appearance="minimal" collapse="true" title="If you start from here..."}
+Run the following code to load and create everything you'll need to run the examples in this section.
+```{r}
+#| eval: false
+library(terra)
+landscape_sempach <- rast("data/landcover_4.tif")
+df_levels <- data.frame(id = 1:4, cover = c("settlement", "agriculture", "forest", "unproductive"))
+levels(landscape_sempach) <- df_levels
+landscape_sempach_layers <- segregate(landscape_sempach)
+```
+:::
 
 One of the easiest solutions to describe habitat consists of computing the number of cells of all the land cover types inside some buffer. First we create a point and compute a 5000 meters buffer around it. Here we use `terra` functions to create and compute vector objects. We could also have used functions of the `sf` package.
 
