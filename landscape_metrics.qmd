@@ -110,21 +110,20 @@ show_patches(landscape, directions = 8, labels = TRUE)
 When you compute a patch metric, you'll get a value for every patch. This can be quite slow for large landscapes. As an example, let's compute the area of each patch. This is done with the `lsm_p_area()` function.
 
 ```{r}
-res <- lsm_p_area(landscape)
-res
+results <- lsm_p_area(landscape)
+results
 ```
 
 We get all the areas in hectares (check the help file if you want to know the units) and the output is stored in a tibble. We can thus use the usual data frame techniques to extract values, for example to get the IDs of all the patches with an area bigger than 0.005 ha.
 
 ```{r}
-res[res$class == 2 & res$value > 0.005, "id"]
+results[results$class == 2 & results$value > 0.005, "id"]
 ```
 
 Some species don't really like edge effects and thus avoid staying close to edges of a patch. In this case, the area of the patch is maybe not the best metric to use. Fortunately, there's another metric that computes the core area of each patch.
 
 ```{r}
-res <- lsm_p_cai(landscape)
-res
+lsm_p_cai(landscape)
 ```
 
 Let's visualize the core areas of the patches for all three classes separately using the `show_cores()` function.
@@ -136,8 +135,7 @@ show_cores(landscape, class = "all")
 Some functions, like `lsm_p_cai()` have additional arguments. For the core area index, we can specify the width of the edge using the `edge_depth` argument. The distance is specified in cell numbers.
 
 ```{r}
-res <- lsm_p_cai(landscape, edge_depth = 2)
-res
+lsm_p_cai(landscape, edge_depth = 2)
 show_cores(landscape, class = "all", edge_depth = 2)
 ```
 
@@ -150,8 +148,8 @@ show_lsm(landscape, what = "lsm_p_area")
 It is also possible to save this map as a `SpatRaster` object using the `spatialize_lsm()` function. The raster will be stored in a nested list. Only patch metrics are allowed.
 
 ```{r}
-res <- spatialize_lsm(landscape, what = "lsm_p_area")
-res[[1]][[1]]
+results <- spatialize_lsm(landscape, what = "lsm_p_area")
+results[[1]][[1]]
 ```
 
 
@@ -375,15 +373,15 @@ win_circ
 The desired metrics are defined similarly to the `calculate_lsm()` function. In the next example we compute the modified Simpson's diversity index and the patch richness.
 
 ```{r}
-res <- window_lsm(landscape, window = win, what = c("lsm_l_msidi", "lsm_l_pr"))
-res
+results <- window_lsm(landscape, window = win, what = c("lsm_l_msidi", "lsm_l_pr"))
+results
 ```
 
 The output rasters are stored in a list. We can use the `rast()` function with the first element of the list to convert all the output rasters to a single multi-band raster.
 
 ```{r}
-res <- rast(res[[1]])
-plot(res)
+results <- rast(results[[1]])
+plot(results)
 ```
 
 Focal analyses can also be used to visualize and better understand changes to a landscape over time. For the next example we first need to import two land cover data sets of the same area, one for the year 2015 and one for 2001. These rasters are provided by the `motif` package that we will use later in this tutorial. Since focal analyses can be quite slow, we also crop the data sets to a specific region.
@@ -400,7 +398,6 @@ land_old <- crop(landcover_old, extent)
 As an example, we compute the relative mutual information (`lsm_l_relmutinf()`) inside a 5x5 moving window for the two land cover data sets. This metric quantifies the complexity and the clumpiness of the landscape. To visualize the changes we can use a simple subtraction and see where the clumpiness increased (positive values) or decreased (negative values).
 
 ```{r}
-#| cache: true
 win <- matrix(1, nrow = 5, ncol = 5)
 relmutinf_new <- window_lsm(land_new, window = win, what = "lsm_l_relmutinf")
 relmutinf_old <- window_lsm(land_old, window = win, what = "lsm_l_relmutinf")
@@ -409,50 +406,127 @@ plot(diffs)
 ```
 
 
-## Motif
+## Pattern-based spatial analysis
+
+::: {.callout-tip appearance="minimal" collapse="true" title="If you start from here..."}
+Run the following code to load and create everything you'll need to run the examples in this section.
+```{r}
+#| eval: false
+library(terra)
+landcover <- rast(system.file("raster/landcover2015.tif", package = "motif"))
+landcover_old <- rast(system.file("raster/landcover2001.tif", package = "motif"))
+```
+:::
 
 ```{r}
 #| echo: false
 #| output: false
 library(sf)
+# Load it here first to avoid a warning when first calling lsp_signature()
+library(stars)
 ```
+
+We will now have a look at a slightly different approach also allowing us to analyse landscapes based on their spatial patterns. The main idea consists of characterizing our landscape using a spatial signature. A spatial signature is a multi-number description (vector, matrix) that stores information about the composition and configuration of our landscape in a compact way. We can then use this signature to search for similar landscapes in another area or to perform change detection. To do this, we will use the `motif` package.
+
 ```{r}
 library(motif)
+```
 
+::: callout-note
+The `motif` package is using `stars` objects instead of `SpatRaster` objects internally, therefore you'll also need the `stars` package.
+:::
+
+We compute the signatures using the `lsp_signature()` function. The signature type can be chosen using the `type` argument. The simplest one is the composition of the landscape, which is the number of cells belonging to each land cover category. The `threshold` argument specifies the share of NA cells to allow metrics calculation. The `normalization` argument indicates if the output should be normalized (`"pdf"`) or not (`"none"`).
+
+```{r}
 landcover_comp <- lsp_signature(landcover, type = "composition", threshold = 1, normalization = "none")
 landcover_comp
-landcover_comp$signature
-
-landcover_coma <- lsp_signature(landcover, type = "coma", window = 200)
-landcover_coma
-landcover_coma$signature[[1]]
 ```
+
+The output is a tibble containing the signature of our landscape. We have only one row since we computed the signature on the whole landscape. Let's have a look at the signature.
+
+```{r}
+landcover_comp$signature
+```
+
+We now see the number of cells belonging to each land cover category.
+
+To get the full power of the `motif` package, we need to split our landscape in smaller independent blocks and compute the signatures in all the blocks. The splitting will obviously have a large influence of the results. The next map shows one possibility.
+
 ```{r}
 #| echo: false
 stars200 <- lsp_add_sf(landcover, window = 200)
 plot(landcover)
 plot(st_geometry(stars200), add = TRUE)
 ```
+
+We can define the blocks using the `window` argument inside the `lsp_signature()` function. We can use a single numeric value to specify the length of the side of a square-shaped block. The length is expressed in the number of cells. We can also provide an `sf` object with polygons. We now also use a co-occurrence matrix instead of the composition. This more complex signature incorporates information on both the composition and configuration of our landscapes.
+
 ```{r}
-# Search similar
+landcover_coma <- lsp_signature(landcover, type = "coma", window = 200)
+landcover_coma
+```
+
+The output is again a tibble but this time we have one row per block, with the associated signature. Let's have a look at the signature of the first block.
+
+```{r}
+landcover_coma$signature[[1]]
+```
+
+This is the co-occurrence matrix of all the available land cover categories in the first block of our landscape. The values summarize the spatial relations of the land cover categories. We see for example that the cells of the first category are 16 times adjacent to other cells of this category, 24 times to the cells of the second category, and 12 times to the cells of the ninth category.
+
+Using spatial signatures, we can easily find areas with landscape structure similar to some reference landscape. As an example we first crop the land cover data set to define our reference area.
+
+```{r}
 extent <- ext(c(xmin = 238000, xmax = 268000, ymin = -819814, ymax = -789814))
 landcover_cropped <- crop(landcover, extent)
 plot(landcover_cropped)
-
-search_1 <- lsp_search(landcover_cropped, landcover, type = "cove", dist_fun = "jensen-shannon", window = 100, threshold = 1)
-search_1
-plot(search_1["dist"], breaks = c(0, 0.001, 0.01, 0.1, 1.01))
-search_1$id[which(search_1$dist < 0.001)]
-search_1_690 <- lsp_extract(landcover, window = 100, id = 690)
-plot(search_1_690)
 ```
+
+Now, using the `lsp_search()` function, we split the whole land cover data set into smaller blocks, compute spatial signature for all of them, and quantify how similar the small blocks are to our reference landscape. As a signature we use a co-occurrence vector instead of a co-occurrence matrix. The vector contains almost the same information as the matrix, except that the duplicated values are removed (only one value per association) and the diagonal values are divided by two. To quantify the similarity, we need to define a distance function. In this example we use the Jensen-Shannon distance.
+
 ```{r}
-# Compare (find areas with the largest changes of land cover spatial patterns)
-compare_1 <- lsp_compare(landcover, landcover_old, type = "cove", dist_fun = "jensen-shannon", window = 100, threshold = 0.9)
-plot(compare_1["dist"],breaks=c(0, 0.001, 0.01, 0.1, 1.01))
-compare_1_max = max(compare_1$dist, na.rm = TRUE)
-unique(compare_1$id[which(compare_1$dist == compare_1_max)])
-compare_1_2036 = lsp_extract(c(landcover_old, landcover), window = 100, id = 2036)
-plot(compare_1_2036[[1]], main = "2001")
-plot(compare_1_2036[[2]], main = "2015")
+results <- lsp_search(landcover_cropped, landcover, type = "cove", dist_fun = "jensen-shannon", window = 100, threshold = 1)
+results
+```
+
+The output is a `stars` object with 3 attributes. The third one is the most interesting since it is the computed distance based on the spatial signatures. The blocks with a small distance are the ones that are the most similar to our reference landscape. We can plot the distances and adjust the breaks a little bit to improve the map.
+
+```{r}
+plot(results["dist"], breaks = c(0, 0.001, 0.01, 0.1, 1.01))
+```
+
+We can easily query `stars` objects. Here we just want the IDs of the blocks that have a distance smaller than 0.001.
+
+```{r}
+results$id[which(results$dist < 0.001)]
+```
+
+Using the `lsp_extract()` function, we can easily extract a block based on its ID. When we plot it, we immediately notice that its landscape structure is extremely similar to our reference area.
+
+```{r}
+results_690 <- lsp_extract(landcover, window = 100, id = 690)
+plot(results_690)
+```
+
+Similarly, we can also use spatial signature to perform change detection using the `lsp_compare()` function. In this example we use two land cover data sets for the same area, one for 2001 and one for 2015. Again we split the whole area into smaller blocks and, based on the chosen spatial signature, we compute the distances between the two years for each block separately. If we plot the results, we immediately see where the landscape structure changed the most.
+
+```{r}
+results <- lsp_compare(landcover, landcover_old, type = "cove", dist_fun = "jensen-shannon", window = 100, threshold = 0.9)
+plot(results["dist"], breaks = c(0, 0.001, 0.01, 0.1, 1.01))
+```
+
+Again, we can easily query the output, for example to find the ID of the block with the largest distance based on the spatial signatures. It is thus the block with the largest landscape change between 2001 and 2015.
+
+```{r}
+results_max = max(results$dist, na.rm = TRUE)
+results$id[which(results$dist == results_max)]
+```
+
+And then we can use the `lsp_extract()` function to visualize the landscape in the selected block for 2001 and 2015.
+
+```{r}
+results_2036 = lsp_extract(c(landcover_old, landcover), window = 100, id = 2036)
+plot(results_2036[[1]], main = "2001")
+plot(results_2036[[2]], main = "2015")
 ```
