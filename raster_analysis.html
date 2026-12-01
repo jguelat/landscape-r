@@ -249,6 +249,8 @@ window.Quarto = {
 </header>
 
 
+<section id="basic-raster-properties" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="basic-raster-properties"><span class="header-section-number">2.1</span> Basic raster properties</h2>
 <div class="callout callout-style-simple callout-tip no-icon callout-titled" title="If you start from here...">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -271,8 +273,6 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<section id="basic-raster-properties" class="level2" data-number="2.1">
-<h2 data-number="2.1" class="anchored" data-anchor-id="basic-raster-properties"><span class="header-section-number">2.1</span> Basic raster properties</h2>
 <p>Using standard functions available in <code>terra</code>, we can easily get general information about our raster, such as the number of cells, the dimension, the extent or the spatial resolution.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ncell</span>(landscape_sempach)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -299,9 +299,31 @@ window.Quarto = {
 </section>
 <section id="summarizing-rasters" class="level2" data-number="2.2">
 <h2 data-number="2.2" class="anchored" data-anchor-id="summarizing-rasters"><span class="header-section-number">2.2</span> Summarizing rasters</h2>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled" title="If you start from here...">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>If you start from here…
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Run the following code to load and create everything you’ll need to run the examples in this section.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(terra)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>landscape_sempach <span class="ot">&lt;-</span> <span class="fu">rast</span>(<span class="st">"data/landcover_4.tif"</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>df_levels <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="at">cover =</span> <span class="fu">c</span>(<span class="st">"settlement"</span>, <span class="st">"agriculture"</span>, <span class="st">"forest"</span>, <span class="st">"unproductive"</span>))</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="fu">levels</span>(landscape_sempach) <span class="ot">&lt;-</span> df_levels</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
 <p>For discrete rasters, you can easily get the frequency distribution of all the available categories using the <code>freq()</code> function. The <code>barplot()</code> function also works with <code>SpatRaster</code> objects.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">freq</span>(landscape_sempach)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">freq</span>(landscape_sempach)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  layer        value count
 1     1   settlement  4470
@@ -309,23 +331,7 @@ window.Quarto = {
 3     1       forest  5048
 4     1 unproductive  1975</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">barplot</span>(landscape_sempach)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="raster_analysis_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="672"></p>
-</figure>
-</div>
-</div>
-</div>
-</section>
-<section id="raster-binarization" class="level2" data-number="2.3">
-<h2 data-number="2.3" class="anchored" data-anchor-id="raster-binarization"><span class="header-section-number">2.3</span> Raster binarization</h2>
-<p>With a discrete raster, we can easily create a new raster data set containing separate binary layers based on the categories. This process is often called one-hot encoding or dummy encoding (and is totally similar to what R is doing when you fit a linear model with a discrete variable). This can be a necessary step for more complex outputs (e.g., the <code>aggregate()</code> function shown below).</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>landscape_sempach_layers <span class="ot">&lt;-</span> <span class="fu">segregate</span>(landscape_sempach)</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(landscape_sempach_layers) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"settlement"</span>, <span class="st">"agriculture"</span>, <span class="st">"forest"</span>, <span class="st">"unproductive"</span>)</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(landscape_sempach_layers)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">barplot</span>(landscape_sempach)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -335,27 +341,88 @@ window.Quarto = {
 </div>
 </div>
 </section>
-<section id="computing-landcover-proportions" class="level2" data-number="2.4">
-<h2 data-number="2.4" class="anchored" data-anchor-id="computing-landcover-proportions"><span class="header-section-number">2.4</span> Computing landcover proportions</h2>
-<p>One of the easiest solutions to describe habitat consists of computing the number of cells of all the land cover types inside some buffer. First we create a point and compute a 5000 meters buffer around it. Here we use <code>terra</code> functions to create and compute vector objects. We could also have used functions of the <code>sf</code> package.</p>
+<section id="raster-binarization" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="raster-binarization"><span class="header-section-number">2.3</span> Raster binarization</h2>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled" title="If you start from here...">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>If you start from here…
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Run the following code to load and create everything you’ll need to run the examples in this section.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>pts <span class="ot">&lt;-</span> <span class="fu">vect</span>(<span class="st">"POINT(2657271 1219752)"</span>, <span class="at">crs =</span> <span class="st">"EPSG:2056"</span>)</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>pts_buf <span class="ot">&lt;-</span> <span class="fu">buffer</span>(pts, <span class="at">width =</span> <span class="dv">5000</span>)</span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(landscape_sempach)</span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(pts_buf, <span class="at">lwd =</span> <span class="dv">3</span>, <span class="at">border =</span> <span class="st">"red"</span>, <span class="at">add =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(terra)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>landscape_sempach <span class="ot">&lt;-</span> <span class="fu">rast</span>(<span class="st">"data/landcover_4.tif"</span>)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>df_levels <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="at">cover =</span> <span class="fu">c</span>(<span class="st">"settlement"</span>, <span class="st">"agriculture"</span>, <span class="st">"forest"</span>, <span class="st">"unproductive"</span>))</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">levels</span>(landscape_sempach) <span class="ot">&lt;-</span> df_levels</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+<p>With a discrete raster, we can easily create a new raster data set containing separate binary layers based on the categories. This process is often called one-hot encoding or dummy encoding (and is totally similar to what R is doing when you fit a linear model with a discrete variable). This can be a necessary step for more complex outputs (e.g., the <code>aggregate()</code> function shown below).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>landscape_sempach_layers <span class="ot">&lt;-</span> <span class="fu">segregate</span>(landscape_sempach)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(landscape_sempach_layers) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"settlement"</span>, <span class="st">"agriculture"</span>, <span class="st">"forest"</span>, <span class="st">"unproductive"</span>)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(landscape_sempach_layers)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="raster_analysis_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="raster_analysis_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="computing-landcover-proportions" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="computing-landcover-proportions"><span class="header-section-number">2.4</span> Computing landcover proportions</h2>
+<div class="callout callout-style-simple callout-tip no-icon callout-titled" title="If you start from here...">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>If you start from here…
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Run the following code to load and create everything you’ll need to run the examples in this section.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(terra)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>landscape_sempach <span class="ot">&lt;-</span> <span class="fu">rast</span>(<span class="st">"data/landcover_4.tif"</span>)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>df_levels <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>, <span class="at">cover =</span> <span class="fu">c</span>(<span class="st">"settlement"</span>, <span class="st">"agriculture"</span>, <span class="st">"forest"</span>, <span class="st">"unproductive"</span>))</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="fu">levels</span>(landscape_sempach) <span class="ot">&lt;-</span> df_levels</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>landscape_sempach_layers <span class="ot">&lt;-</span> <span class="fu">segregate</span>(landscape_sempach)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+<p>One of the easiest solutions to describe habitat consists of computing the number of cells of all the land cover types inside some buffer. First we create a point and compute a 5000 meters buffer around it. Here we use <code>terra</code> functions to create and compute vector objects. We could also have used functions of the <code>sf</code> package.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>pts <span class="ot">&lt;-</span> <span class="fu">vect</span>(<span class="st">"POINT(2657271 1219752)"</span>, <span class="at">crs =</span> <span class="st">"EPSG:2056"</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>pts_buf <span class="ot">&lt;-</span> <span class="fu">buffer</span>(pts, <span class="at">width =</span> <span class="dv">5000</span>)</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(landscape_sempach)</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(pts_buf, <span class="at">lwd =</span> <span class="dv">3</span>, <span class="at">border =</span> <span class="st">"red"</span>, <span class="at">add =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="raster_analysis_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
 </div>
 <p>Now we extract the land cover values inside the buffer. This is easily done with the <code>extract()</code> function. Since we know the total number of pixels inside the buffer, we can also easily compute proportions. Note that the code to compute proportions needs to be adapted if you have multiple buffers.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>landcover_tbl <span class="ot">&lt;-</span> <span class="fu">extract</span>(landscape_sempach, pts_buf, <span class="at">fun =</span> table)</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>landcover_tbl<span class="sc">$</span>prop <span class="ot">&lt;-</span> landcover_tbl<span class="sc">$</span>count<span class="sc">/</span><span class="fu">sum</span>(landcover_tbl<span class="sc">$</span>count)</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>landcover_tbl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>landcover_tbl <span class="ot">&lt;-</span> <span class="fu">extract</span>(landscape_sempach, pts_buf, <span class="at">fun =</span> table)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>landcover_tbl<span class="sc">$</span>prop <span class="ot">&lt;-</span> landcover_tbl<span class="sc">$</span>count<span class="sc">/</span><span class="fu">sum</span>(landcover_tbl<span class="sc">$</span>count)</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>landcover_tbl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  ID        cover count      prop
 1  1   settlement  1002 0.1281822
@@ -366,12 +433,12 @@ window.Quarto = {
 </div>
 <p>We can also aggregate the land cover values in larger pixels, and compute the proportion of each land cover type for all the pixels. The <code>aggregate()</code> function is the function we want to use, it also allows us to specify a custom function to compute the proportions.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>landscape_sempach_agg <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(landscape_sempach_layers, <span class="dv">10</span>, <span class="at">fun =</span> <span class="cf">function</span>(i) {<span class="fu">sum</span>(i) <span class="sc">/</span> <span class="dv">100</span>})</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(landscape_sempach_agg)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>landscape_sempach_agg <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(landscape_sempach_layers, <span class="dv">10</span>, <span class="at">fun =</span> <span class="cf">function</span>(i) {<span class="fu">sum</span>(i) <span class="sc">/</span> <span class="dv">100</span>})</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(landscape_sempach_agg)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="raster_analysis_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="raster_analysis_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -381,12 +448,12 @@ window.Quarto = {
 <p>Note that the output raster will usually be smaller than the original one (if the moving window is a <span class="math inline">\(m\)</span>x<span class="math inline">\(n\)</span> matrix, the output will have <span class="math inline">\((m-1)\)</span> less rows and <span class="math inline">\((n-1)\)</span> less columns). If you want a raster with the same size as the original, you’ll need to ignore the NA values, hence the window will be smaller in the margins of the raster.`</p>
 <p>Focal analyses are really interesting to characterize the habitat of a site since you also get information about the neighboring areas. Using a discrete raster we can for example compute the number of pixels for each landcover classes in the neighborhood of each pixel. Note that the size of the moving window has to be an odd number.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>landscape_sempach_focal <span class="ot">&lt;-</span> <span class="fu">focal</span>(landscape_sempach_layers, <span class="dv">5</span>, <span class="at">fun =</span> <span class="st">"sum"</span>)</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(landscape_sempach_focal)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>landscape_sempach_focal <span class="ot">&lt;-</span> <span class="fu">focal</span>(landscape_sempach_layers, <span class="dv">5</span>, <span class="at">fun =</span> <span class="st">"sum"</span>)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(landscape_sempach_focal)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="raster_analysis_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" width="672"></p>
+<p><img src="raster_analysis_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="672"></p>
 </figure>
 </div>
 </div>
