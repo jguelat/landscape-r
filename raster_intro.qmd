@@ -45,6 +45,7 @@ To import a raster data set using `terra`, we're going to use the `rast()` funct
 The following raster is a typical land use/land cover dataset. It is an extract from the [Swiss Land Use Statistics](https://statistik.admin.ch/en/understanding-data-statistics/surveys/area){target="_blank"}, provided by the Federal Statistical Office. Note that `terra` is not recognizing automatically that we're processing a categorical raster. That's why we need to use the `as.factor()` function.
 
 ```{r}
+library(terra)
 landscape_sempach <- rast("data/landcover_4.tif")
 landscape_sempach
 landscape_sempach <- as.factor(landscape_sempach)
